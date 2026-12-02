@@ -1,0 +1,8 @@
+{
+  "appId": "com.grccrane.app",
+  "appName": "GRC크레인",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
