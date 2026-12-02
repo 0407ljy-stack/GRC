@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GRC크레인</title>
+  <style>
+    :root {
+      --bg: #18191c;
+      --surface: #23252a;
+      --surface-2: #2d3037;
+      --text: #f5f6f8;
+      --muted: #a3aab8;
+      --accent: #facc15;
+      --accent-text: #141518;
+      --border: #383c46;
+      --success: #22c55e;
+    }
+
+    /* 스킨 1: 크레인 옐로우 (기본) */
+    body[data-skin="crane"] {
+      --bg: #18191c;
+      --surface: #23252a;
+      --surface-2: #2d3037;
+      --text: #f5f6f8;
+      --muted: #a3aab8;
+      --accent: #facc15;
+      --accent-text: #141518;
+      --border: #383c46;
+      --success: #22c55e;
+    }
+
+    /* 스킨 2: 현장 라이트 */
+    body[data-skin="light"] {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #eef1f6;
+      --text: #16181d;
+      --muted: #5c6472;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --border: #dce1ea;
+      --success: #16a34a;
+    }
+
+    /* 스킨 3: 다크 나이트 */
+    body[data-skin="dark"] {
+      --bg: #0c0e14;
+      --surface: #141822;
+      --surface-2: #1c2230;
+      --text: #e6ecf5;
+      --muted: #8892a6;
+      --accent: #38bdf8;
+      --accent-text: #07131d;
+      --border: #252d3f;
+      --success: #34d399;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+      padding-bottom: 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 900;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .skin-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .skin-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .skin-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.green { color: var(--success); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    select, input {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .weekdays, .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .weekday {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .weekday.sun { color: #f87171; }
+    .weekday.sat { color: #60a5fa; }
+
+    .day-cell {
+      min-height: 92px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .day-cell:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      transform: none;
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .weather-tag {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .day-hours {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .day-amount {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--success);
+      word-break: break-all;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+    }
+
+    .preset-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-chip.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body data-skin="crane">
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">GRC크레인</div>
+        <div>
+          <div style="font-weight:800; font-size:15px;">현장 캘린더 &amp; 월대 정산</div>
+          <div class="brand-sub" id="currentRateInfo">시간당 단가: 0원/h</div>
+        </div>
+      </div>
+
+      <div class="skin-group">
+        <button class="skin-btn active" onclick="setSkin('crane', this)">크레인 옐로우</button>
+        <button class="skin-btn" onclick="setSkin('light', this)">현장 라이트</button>
+        <button class="skin-btn" onclick="setSkin('dark', this)">다크 나이트</button>
+      </div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="card" style="margin-bottom:0;">
+        <div class="stat-label">월 총 가동시간</div>
+        <div class="stat-value accent" id="totalHoursText">0h</div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="stat-label">월 총 청구금액</div>
+        <div class="stat-value green" id="totalAmountText">0원</div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="stat-label">적용 시간당 단가</div>
+        <div class="stat-value" id="unitPriceText">0원</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="month-nav">
+          <button class="btn" onclick="changeMonth(-1)">◀ 이전</button>
+          <strong id="monthLabel" style="font-size:16px;">2026년 12월</strong>
+          <button class="btn" onclick="changeMonth(1)">다음 ▶</button>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="font-size:12px; color:var(--muted);">날씨 지역:</label>
+          <select id="regionSelect" onchange="changeRegion(this.value)">
+            <option value="osan">경기도 오산시</option>
+            <option value="hwaseong">경기도 화성시</option>
+            <option value="pyeongtaek">경기도 평택시</option>
+            <option value="suwon">경기도 수원시</option>
+            <option value="seoul">서울특별시</option>
+            <option value="cheonan">충청남도 천안시</option>
+          </select>
+          <button class="btn btn-primary" onclick="downloadExcelSpec()">명세표 엑셀 다운로드</button>
+        </div>
+      </div>
+
+      <div class="weekdays">
+        <div class="weekday sun">일</div>
+        <div class="weekday">월</div>
+        <div class="weekday">화</div>
+        <div class="weekday">수</div>
+        <div class="weekday">목</div>
+        <div class="weekday">금</div>
+        <div class="weekday sat">토</div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">월대 및 기준시간 등록 (월대 ÷ 시간)</h2>
+      <div class="preset-form">
+        <input type="text" id="presetName" placeholder="명칭 (예: 225시간 월대)" />
+        <input type="number" id="presetMonthly" placeholder="월대 금액(원) 예: 6750000" />
+        <input type="number" id="presetHours" placeholder="기준시간(h) 예: 225" />
+        <button class="btn btn-primary" onclick="addPreset()">등록 및 적용</button>
+      </div>
+      <div class="preset-list" id="presetList"></div>
+    </div>
+  </div>
+
+  <!-- 날짜 입력 모달 -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal">
+      <h3 id="modalDateTitle" style="margin:0 0 12px 0;">작업 시간 입력</h3>
+      <div class="field">
+        <label>가동 시간 (시간 단위, 예: 8 또는 4.5)</label>
+        <input type="number" step="0.5" min="0" id="modalHours" />
+      </div>
+      <div class="field">
+        <label>현장명 / 작업내용</label>
+        <input type="text" id="modalSite" placeholder="예: 오산현장 자재 양중" />
+      </div>
+      <div class="field">
+        <label>예상 금액</label>
+        <div id="modalCalcPreview" style="font-size:16px; font-weight:800; color:var(--success);">0원</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal()">취소</button>
+        <button class="btn btn-primary" onclick="saveDayLog()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REGIONS = {
+      osan: { name: "경기도 오산시", lat: 37.1498, lon: 127.0772, baseTemp: 5, baseCode: "맑음" },
+      hwaseong: { name: "경기도 화성시", lat: 37.1995, lon: 126.8312, baseTemp: 5, baseCode: "구름" },
+      pyeongtaek: { name: "경기도 평택시", lat: 36.9921, lon: 127.1129, baseTemp: 6, baseCode: "맑음" },
+      suwon: { name: "경기도 수원시", lat: 37.2636, lon: 127.0286, baseTemp: 4, baseCode: "흐림" },
+      seoul: { name: "서울특별시", lat: 37.5665, lon: 126.9780, baseTemp: 3, baseCode: "맑음" },
+      cheonan: { name: "충청남도 천안시", lat: 36.8151, lon: 127.1139, baseTemp: 6, baseCode: "구름" }
+    };
+
+    const STORAGE_KEY = "grc_crane_state_v1";
+
+    let state = {
+      skin: "crane",
+      year: 2026,
+      month: 11, // 0-indexed (11 = 12월)
+      region: "osan",
+      activePresetId: "p225",
+      presets: [
+        { id: "p200", name: "200시간 기준", monthly: 6000000, hours: 200 },
+        { id: "p225", name: "225시간 기준", monthly: 6750000, hours: 225 }
+      ],
+      logs: {
+        "2026-12-01": { hours: 8, site: "오산현장 자재양중" },
+        "2026-12-02": { hours: 8, site: "오산현장 철골 인양" }
+      },
+      weatherMap: {}
+    };
+
+    let editingDateKey = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getActivePreset() {
+      return state.presets.find(p => p.id === state.activePresetId) || state.presets[0] || { monthly: 6750000, hours: 225, name: "기본" };
+    }
+
+    function getUnitPrice() {
+      const p = getActivePreset();
+      if (!p || !p.hours || p.hours <= 0) return 0;
+      return Math.round(p.monthly / p.hours);
+    }
+
+    function formatWon(num) {
+      return Math.round(num || 0).toLocaleString("ko-KR") + "원";
+    }
+
+    function setSkin(skinName, btnEl) {
+      state.skin = skinName;
+      document.body.setAttribute("data-skin", skinName);
+      document.querySelectorAll(".skin-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      saveState();
+    }
+
+    function syncSkinButtons() {
+      document.body.setAttribute("data-skin", state.skin || "crane");
+      const labels = { crane: "크레인 옐로우", light: "현장 라이트", dark: "다크 나이트" };
+      document.querySelectorAll(".skin-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent.trim() === labels[state.skin]);
+      });
+    }
+
+    function addPreset() {
+      const name = document.getElementById("presetName").value.trim();
+      const monthly = Number(document.getElementById("presetMonthly").value);
+      const hours = Number(document.getElementById("presetHours").value);
+      if (!monthly || !hours || hours <= 0) {
+        alert("월대 금액과 기준시간(0보다 큰 값)을 입력해 주세요.");
+        return;
+      }
+      const id = "p_" + Date.now();
+      state.presets.push({
+        id,
+        name: name || `${hours}시간 기준`,
+        monthly,
+        hours
+      });
+      state.activePresetId = id;
+      document.getElementById("presetName").value = "";
+      document.getElementById("presetMonthly").value = "";
+      document.getElementById("presetHours").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function selectPreset(id) {
+      state.activePresetId = id;
+      saveState();
+      renderAll();
+    }
+
+    function changeMonth(delta) {
+      let m = state.month + delta;
+      let y = state.year;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      state.year = y;
+      state.month = m;
+      saveState();
+      fetchWeatherForMonth();
+      renderAll();
+    }
+
+    function changeRegion(regionKey) {
+      state.region = regionKey;
+      saveState();
+      fetchWeatherForMonth();
+      renderAll();
+    }
+
+    function getFallbackWeather(day) {
+      const r = REGIONS[state.region] || REGIONS.osan;
+      const icons = ["☀️", "⛅", "☁️", "🌦️"];
+      const codes = ["맑음", "구름조금", "흐림", "비"];
+      const idx = (day + r.baseTemp) % icons.length;
+      const temp = r.baseTemp + ((day % 5) - 2);
+      return `${icons[idx]} ${temp}°`;
+    }
+
+    async function fetchWeatherForMonth() {
+      const r = REGIONS[state.region] || REGIONS.osan;
+      const y = state.year;
+      const m = String(state.month + 1).padStart(2, "0");
+      const lastDay = new Date(y, state.month + 1, 0).getDate();
+      const startDate = `${y}-${m}-01`;
+      const endDate = `${y}-${m}-${String(lastDay).padStart(2, "0")}`;
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lon}&daily=weathercode,temperature_2m_max&timezone=Asia%2FSeoul&start_date=${startDate}&end_date=${endDate}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("weather fetch failed");
+        const data = await res.json();
+        if (data.daily && data.daily.time) {
+          data.daily.time.forEach((dateStr, i) => {
+            const code = data.daily.weathercode[i];
+            const temp = Math.round(data.daily.temperature_2m_max[i]);
+            let icon = "☀️";
+            if (code >= 51) icon = "🌧️";
+            else if (code >= 3) icon = "☁️";
+            else if (code >= 1) icon = "⛅";
+            state.weatherMap[`${state.region}_${dateStr}`] = `${icon} ${temp}°`;
+          });
+          saveState();
+          renderCalendar();
+        }
+      } catch (e) {
+        // 네트워크 미연결 시에도 지역 기반 날씨 표시 유지
+      }
+    }
+
+    function getDayWeatherText(dateStr, dayNum) {
+      return state.weatherMap[`${state.region}_${dateStr}`] || getFallbackWeather(dayNum);
+    }
+
+    function openDayModal(dateStr, dayNum) {
+      editingDateKey = dateStr;
+      const log = state.logs[dateStr] || { hours: 0, site: "" };
+      document.getElementById("modalDateTitle").textContent = `${dateStr} 작업 시간 입력`;
+      document.getElementById("modalHours").value = log.hours || "";
+      document.getElementById("modalSite").value = log.site || "";
+      updateModalPreview();
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function closeModal() {
+      editingDateKey = null;
+      document.getElementById("dayModal").classList.remove("open");
+    }
+
+    function updateModalPreview() {
+      const h = Number(document.getElementById("modalHours").value || 0);
+      const amt = h * getUnitPrice();
+      document.getElementById("modalCalcPreview").textContent = formatWon(amt);
+    }
+
+    document.getElementById("modalHours").addEventListener("input", updateModalPreview);
+
+    function saveDayLog() {
+      if (!editingDateKey) return;
+      const hours = Number(document.getElementById("modalHours").value || 0);
+      const site = document.getElementById("modalSite").value.trim();
+      if (hours <= 0 && !site) {
+        delete state.logs[editingDateKey];
+      } else {
+        state.logs[editingDateKey] = { hours, site };
+      }
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function renderPresets() {
+      const container = document.getElementById("presetList");
+      container.innerHTML = "";
+      state.presets.forEach(p => {
+        const unit = p.hours > 0 ? Math.round(p.monthly / p.hours) : 0;
+        const div = document.createElement("div");
+        div.className = "preset-chip" + (p.id === state.activePresetId ? " active" : "");
+        div.onclick = () => selectPreset(p.id);
+        div.innerHTML = `<strong>${p.name}</strong><span>월대 ${formatWon(p.monthly)} ÷ ${p.hours}h = <b>${formatWon(unit)}/h</b></span>`;
+        container.appendChild(div);
+      });
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      const y = state.year;
+      const m = state.month;
+      document.getElementById("monthLabel").textContent = `${y}년 ${m + 1}월`;
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const lastDate = new Date(y, m + 1, 0).getDate();
+      const unitPrice = getUnitPrice();
+
+      let monthHours = 0;
+      let monthAmount = 0;
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= lastDate; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const log = state.logs[dateStr] || { hours: 0, site: "" };
+        const hours = Number(log.hours || 0);
+        const amount = Math.round(hours * unitPrice);
+        monthHours += hours;
+        monthAmount += amount;
+
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        cell.onclick = () => openDayModal(dateStr, d);
+
+        const weatherText = getDayWeatherText(dateStr, d);
+        cell.innerHTML = `
+          <div class="day-top">
+            <span>${d}일</span>
+            <span class="weather-tag">${weatherText}</span>
+          </div>
+          <div>
+            ${hours > 0 ? `<div class="day-hours">${hours}시간 가동</div>` : `<div style="font-size:11px; color:var(--muted);">시간 입력</div>`}
+            ${amount > 0 ? `<div class="day-amount">${formatWon(amount)}</div>` : ``}
+          </div>
+        `;
+        grid.appendChild(cell);
+      }
+
+      const activePreset = getActivePreset();
+      document.getElementById("totalHoursText").textContent = `${monthHours}h`;
+      document.getElementById("totalAmountText").textContent = formatWon(monthAmount);
+      document.getElementById("unitPriceText").textContent = formatWon(unitPrice);
+      document.getElementById("currentRateInfo").textContent =
+        `적용 기준: ${activePreset.name} (${formatWon(activePreset.monthly)} ÷ ${activePreset.hours}h = ${formatWon(unitPrice)}/h)`;
+    }
+
+    function downloadExcelSpec() {
+      const y = state.year;
+      const m = state.month;
+      const lastDate = new Date(y, m + 1, 0).getDate();
+      const preset = getActivePreset();
+      const unitPrice = getUnitPrice();
+      const regionName = (REGIONS[state.region] || REGIONS.osan).name;
+
+      let totalHours = 0;
+      let totalSupply = 0;
+      let rowsXml = "";
+
+      for (let d = 1; d <= lastDate; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const log = state.logs[dateStr] || { hours: 0, site: "" };
+        const hours = Number(log.hours || 0);
+        const amount = Math.round(hours * unitPrice);
+        const weather = getDayWeatherText(dateStr, d);
+        totalHours += hours;
+        totalSupply += amount;
+
+        rowsXml += `
+          <Row>
+            <Cell><Data ss:Type="String">${dateStr}</Data></Cell>
+            <Cell><Data ss:Type="String">${escapeXml(weather)}</Data></Cell>
+            <Cell><Data ss:Type="String">${escapeXml(log.site || "-")}</Data></Cell>
+            <Cell><Data ss:Type="Number">${preset.hours}</Data></Cell>
+            <Cell><Data ss:Type="Number">${preset.monthly}</Data></Cell>
+            <Cell><Data ss:Type="Number">${unitPrice}</Data></Cell>
+            <Cell><Data ss:Type="Number">${hours}</Data></Cell>
+            <Cell><Data ss:Type="Number">${amount}</Data></Cell>
+          </Row>
+        `;
+      }
+
+      const vat = Math.round(totalSupply * 0.1);
+      const grandTotal = totalSupply + vat;
+
+      const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="${y}-${String(m + 1).padStart(2, "0")} 명세표">
+    <Table>
+      <Row><Cell><Data ss:Type="String">GRC크레인 건설장비 가동 및 청구 명세표</Data></Cell></Row>
+      <Row>
+        <Cell><Data ss:Type="String">정산월: ${y}년 ${m + 1}월</Data></Cell>
+        <Cell><Data ss:Type="String">날씨 지역: ${escapeXml(regionName)}</Data></Cell>
+        <Cell><Data ss:Type="String">적용 월대: ${preset.monthly}원 / ${preset.hours}시간 (${unitPrice}원/h)</Data></Cell>
+      </Row>
+      <Row/>
+      <Row>
+        <Cell><Data ss:Type="String">일자</Data></Cell>
+        <Cell><Data ss:Type="String">날씨</Data></Cell>
+        <Cell><Data ss:Type="String">현장명/작업내용</Data></Cell>
+        <Cell><Data ss:Type="String">기준시간</Data></Cell>
+        <Cell><Data ss:Type="String">월대(원)</Data></Cell>
+        <Cell><Data ss:Type="String">시간당 단가(원)</Data></Cell>
+        <Cell><Data ss:Type="String">가동시간(h)</Data></Cell>
+        <Cell><Data ss:Type="String">청구금액(원)</Data></Cell>
+      </Row>
+      ${rowsXml}
+      <Row/>
+      <Row>
+        <Cell><Data ss:Type="String">월 합계</Data></Cell>
+        <Cell/><Cell/><Cell/><Cell/><Cell/>
+        <Cell><Data ss:Type="Number">${totalHours}</Data></Cell>
+        <Cell><Data ss:Type="Number">${totalSupply}</Data></Cell>
+      </Row>
+      <Row>
+        <Cell><Data ss:Type="String">부가세(10%)</Data></Cell>
+        <Cell/><Cell/><Cell/><Cell/><Cell/><Cell/>
+        <Cell><Data ss:Type="Number">${vat}</Data></Cell>
+      </Row>
+      <Row>
+        <Cell><Data ss:Type="String">총 청구금액</Data></Cell>
+        <Cell/><Cell/><Cell/><Cell/><Cell/><Cell/>
+        <Cell><Data ss:Type="Number">${grandTotal}</Data></Cell>
+      </Row>
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+      const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `GRC크레인_건설장비명세표_${y}년${m + 1}월.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      document.getElementById("regionSelect").value = state.region;
+      syncSkinButtons();
+      renderPresets();
+      renderCalendar();
+    }
+
+    loadState();
+    fetchWeatherForMonth();
+    renderAll();
+  </script>
+</body>
+</html>
