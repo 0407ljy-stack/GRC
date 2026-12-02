@@ -1,0 +1,13 @@
+grc-crane-app/
+├── .github/
+│   └── workflows/
+│       └── build-apk.yml     # GitHub에서 APK 자동 빌드하는 워크플로우
+├── android/
+│   └── app/
+│       └── src/
+│           └── main/
+│               └── AndroidManifest.xml  # 앱 이름(GRC크레인) 및 인터넷 권한
+├── www/
+│   └── index.html            # GRC크레인 전체 앱 코드 (캘린더·월대계산·날씨·엑셀·스킨3종)
+├── capacitor.config.json     # 웹앱을 안드로이드 앱으로 감싸는 설정
+└── package.json              # Capacitor 및 빌드 의존성
